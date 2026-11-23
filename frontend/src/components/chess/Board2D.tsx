@@ -17,7 +17,7 @@ export const PIECE_STYLE_NAMES: Record<PieceStyle3D, string> = { ivory_ebony: "I
 const CODE: Record<string, string> = { k: "K", q: "Q", r: "R", b: "B", n: "N", p: "P" };
 
 export function pieceSrc(set: PieceSet2D, color: "w" | "b", type: string) {
-  return `/pieces/${set}/${color}${CODE[type]}.svg`;
+  return `${import.meta.env.BASE_URL}pieces/${set}/${color}${CODE[type]}.svg`;
 }
 
 function center(sq: string, orientation: "w" | "b") {

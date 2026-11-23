@@ -65,11 +65,11 @@ interface Ctx {
 
 const SettingsContext = createContext<Ctx | null>(null);
 
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(load);
+export function SettingsProvider({ children, demo = false }: { children: ReactNode; demo?: boolean }) {
+  const [settings, setSettings] = useState<Settings>(() => demo ? { ...load(), view: "2d", theme: "tournament_green" } : load());
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(settings));
-  }, [settings]);
+    if (!demo) localStorage.setItem(KEY, JSON.stringify(settings));
+  }, [demo, settings]);
   return (
     <SettingsContext.Provider
       value={{

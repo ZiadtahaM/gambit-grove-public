@@ -1,0 +1,58 @@
+name: Browser demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'tests/demo*'
+      - 'tests/demo-e2e/**'
+      - '.github/workflows/demo-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gambit-grove-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.28.2'
+      - name: Build the static demo
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc -b
+          pnpm exec vite build --config vite.demo.config.ts
+      - name: Verify the demo in Chromium
+        working-directory: tests
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium --only-shell
+          pnpm exec playwright test --config demo.config.ts
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist-demo
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
