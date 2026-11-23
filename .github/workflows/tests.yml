@@ -1,0 +1,108 @@
+name: Gambit Grove Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend and browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10.28.2'
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify Academy catalog
+        run: node ../scripts/generate-academy-catalog.mjs --check
+
+      - name: Test chess engine
+        run: pnpm test
+
+      - name: Build frontend
+        run: pnpm run build
+
+      - name: Install browser test dependencies
+        working-directory: tests
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        working-directory: tests
+        run: pnpm exec playwright install chromium --only-shell
+
+      - name: Test player flows
+        working-directory: tests
+        run: pnpm exec playwright test --config player.config.ts
+
+      - name: Audit frontend dependencies
+        if: always()
+        run: pnpm audit
+
+      - name: Audit browser test dependencies
+        if: always()
+        working-directory: tests
+        run: pnpm audit
+
+  backend:
+    name: Backend security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MONGO_URL: mongodb://127.0.0.1:27017
+      DB_NAME: gambit_grove_ci
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python syntax
+        run: python -m compileall -q backend
+
+      - name: Install backend test dependencies
+        run: >-
+          python -m pip install -c backend/requirements.txt
+          fastapi python-dotenv motor pymongo pyjwt cryptography requests
+          python-multipart chess httpx pytest pytest-asyncio pytest-xdist pip-audit 'setuptools>=84.1.0'
+
+      - name: Test backend API security
+        working-directory: backend
+        run: python -m pytest -q tests/test_security.py
+
+      - name: Audit installed backend dependencies
+        if: always()
+        run: python -m pip_audit
