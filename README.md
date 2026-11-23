@@ -4,6 +4,8 @@ Gambit Grove is an interactive chess-learning web application featuring playable
 
 > **Development status:** Work in progress. Features described here are present in the source tree but have not all been independently tested. Do not treat this repository as production-ready.
 
+**[Play the browser demo](https://amanicsis-gif.github.io/gambit-grove-public/)** to face the chess engine as White or try a back-rank checkmate lesson. It runs in your browser without an account.
+
 ## Project structure
 
 - `frontend/`: React, TypeScript, Vite, chess.js, 2D/3D boards, academy UI, custom browser chess engine.
