@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gambit-grove-public</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>gambit-grove-public</h1>
+<p class="desc">An open-source chess academy with guided lessons and a browser chess engine.</p>
+<div class="forknote">This is a fork of <a href="https://github.com/amanicsis-gif/gambit-grove-public">amanicsis-gif/gambit-grove-public</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>Gambit Grove ♟️</h1>
+<p>Gambit Grove is an interactive chess-learning web application featuring playable 2D/3D boards, an AI conversational tutor, guided academy lessons, adjustable computer opponents, and social/multiplayer features.</p>
+<blockquote>
+<p><strong>Development status:</strong> Work in progress. Features described here are present in the source tree but have not all been independently tested. Do not treat this repository as production-ready.</p>
+</blockquote>
+<p><strong><a href="https://amanicsis-gif.github.io/gambit-grove-public/" rel="nofollow">Play the browser demo</a></strong> to face the chess engine as White or try a back-rank checkmate lesson. It runs in your browser without an account.</p>
+<h2>Project structure</h2>
+<ul>
+<li><code class="notranslate">frontend/</code>: React, TypeScript, Vite, chess.js, 2D/3D boards, academy UI, custom browser chess engine.</li>
+<li><code class="notranslate">backend/</code>: FastAPI, MongoDB, user profiles, social/room endpoints, conversational tutor and speech endpoints.</li>
+<li><code class="notranslate">tests/</code>: Playwright test scaffolding.</li>
+</ul>
+<h2>Getting started</h2>
+<p>Prerequisites: Node.js, pnpm, Python, MongoDB, and the environment variables required by the selected integrations.</p>
+<ol>
+<li>Install frontend dependencies in <code class="notranslate">frontend/</code> with <code class="notranslate">pnpm install --frozen-lockfile</code>.</li>
+<li>Install backend dependencies from <code class="notranslate">backend/requirements.txt</code> into a Python virtual environment.</li>
+<li>Configure environment variables locally (never commit <code class="notranslate">.env</code> files). Consult the backend and frontend code for required variables.</li>
+<li>Start MongoDB and the FastAPI server: from <code class="notranslate">backend/</code>, run <code class="notranslate">uvicorn server:app --reload --port 8001</code>.</li>
+<li>From <code class="notranslate">frontend/</code>, run <code class="notranslate">pnpm dev</code>.</li>
+<li>Run <code class="notranslate">pnpm test</code> and <code class="notranslate">pnpm build</code> from <code class="notranslate">frontend/</code> before submitting changes.</li>
+</ol>
+<p>The frontend's Vite configuration contains a development <code class="notranslate">/api</code> proxy. Deployment requires a correctly configured backend, database, authentication, and AI service keys.</p>
+<h2>Chess architecture</h2>
+<p><code class="notranslate">frontend/src/lib/engine.ts</code> implements a <strong>custom</strong> alpha-beta chess engine built on <code class="notranslate">chess.js</code>; it is <strong>not Stockfish</strong>. <code class="notranslate">useEngine.ts</code> communicates with that engine through a Web Worker. <code class="notranslate">coach.ts</code> produces chess facts and annotations, while <code class="notranslate">backend/routers/tutor.py</code> sends context to a conversational AI.</p>
+<p>The opponent's Elo labels are estimates, <strong>not validated ratings</strong>. The custom engine should not be treated as authoritative for tactical or endgame instruction. A future Stockfish integration and tests against known positions are recommended.</p>
+<h2>Before public release</h2>
+<ul>
+<li>Verify live Clerk, tutor, and voice integrations with staging credentials.</li>
+<li>Review multiplayer authorization and test desktop and mobile gameplay.</li>
+<li>Check for secrets and personal information in files and Git history.</li>
+<li>Review accessibility, mobile layout, privacy disclosures, and deployment configuration.</li>
+</ul>
+<p>Find a small first task in <a href="docs/start-contributing.md">Start contributing</a>.</p>
+<p>See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> and <a href="SECURITY.md">SECURITY.md</a>.</p>
+<h2>License</h2>
+<p>Project code is available under the <a href="LICENSE">MIT License</a>. Third-party dependencies and remote media retain their own licenses.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/gambit-grove-public">View on GitHub</a></footer>
+</main></body></html>
